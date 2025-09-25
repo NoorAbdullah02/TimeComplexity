@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Code Complexity Analyzer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-panel {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        .language-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .lang-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            background: #f0f0f0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .lang-btn.active {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .code-input-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .code-input {
+            width: 100%;
+            height: 300px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            resize: vertical;
+            background: #fafafa;
+            transition: border-color 0.3s ease;
+        }
+
+        .code-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .analyze-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .results-section {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .metric-label {
+            font-size: 0.9rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .visualization-section {
+            margin-top: 30px;
+        }
+
+        .viz-tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+            background: #f0f0f0;
+            padding: 5px;
+            border-radius: 25px;
+            flex-wrap: wrap;
+        }
+
+        .viz-tab {
+            padding: 12px 25px;
+            border: none;
+            background: transparent;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .viz-tab.active {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .viz-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            min-height: 400px;
+        }
+
+        .chart-container {
+            width: 100%;
+            height: 400px;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .cfg-container {
+            text-align: center;
+            background: #f9f9f9;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .cfg-node {
+            display: inline-block;
+            padding: 10px 15px;
+            background: #667eea;
+            color: white;
+            border-radius: 8px;
+            margin: 5px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+
+        .cfg-decision {
+            background: #e74c3c !important;
+        }
+
+        .cfg-loop {
+            background: #f39c12 !important;
+        }
+
+        .cfg-terminal {
+            background: #27ae60 !important;
+        }
+
+        .cfg-edge {
+            display: inline-block;
+            margin: 0 10px;
+            color: #666;
+        }
+
+        .suggestions-section {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 30px;
+        }
+
+        .suggestions-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #d35400;
+        }
+
+        .suggestion-item {
+            background: rgba(255,255,255,0.8);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 4px solid #d35400;
+        }
+
+        .export-section {
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .export-btn {
+            background: linear-gradient(45deg, #2ecc71, #27ae60);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            margin: 0 10px 10px 10px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .export-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.3);
+        }
+
+        .complexity-heatmap {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 2px;
+            margin: 20px 0;
+            max-width: 300px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .heatmap-cell {
+            aspect-ratio: 1;
+            border-radius: 2px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .heatmap-cell:hover {
+            transform: scale(1.1);
+            z-index: 10;
+        }
+
+        .complexity-low { background-color: #2ecc71; }
+        .complexity-medium { background-color: #f39c12; }
+        .complexity-high { background-color: #e74c3c; }
+        .complexity-very-high { background-color: #8e44ad; }
+
+        .complexity-graph {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .graph-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            padding: 8px 16px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .control-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .pdf-preview {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin: 20px 0;
+            border: 1px solid #ddd;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 10px; }
+            .header h1 { font-size: 2rem; }
+            .metrics-grid { grid-template-columns: 1fr; }
+            .viz-tabs { flex-wrap: wrap; }
+            .lang-btn, .viz-tab { font-size: 0.9rem; padding: 8px 15px; }
+        }
+
+        @media print {
+            body { background: white !important; }
+            .main-panel { box-shadow: none !important; background: white !important; }
+            .header { color: black !important; }
+            .export-section { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🔍 Advanced Code Complexity Analyzer</h1>
+            <p>Analyze algorithm efficiency with visual insights and optimization suggestions</p>
+        </header>
+
+        <div class="main-panel">
+            <div class="input-section">
+                <div class="language-selector">
+                    <button class="lang-btn active" data-lang="c">C</button>
+                    <button class="lang-btn" data-lang="cpp">C++</button>
+                    <button class="lang-btn" data-lang="java">Java</button>
+                    <button class="lang-btn" data-lang="python">Python</button>
+                </div>
+
+                <div class="code-input-container">
+                    <textarea class="code-input" placeholder="Paste your code here...">int fact(int n) {
+    if(n==0) return 1;
+    return n*fact(n-1);
+}</textarea>
+                </div>
+
+                <button class="analyze-btn" onclick="analyzeCode()">🚀 Analyze Code</button>
+            </div>
+
+            <div class="results-section" id="resultsSection">
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-value" id="timeComplexity">O(n)</div>
+                        <div class="metric-label">Time Complexity</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value" id="spaceComplexity">O(n)</div>
+                        <div class="metric-label">Space Complexity</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value" id="cyclomaticComplexity">2</div>
+                        <div class="metric-label">Cyclomatic Complexity</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value" id="linesOfCode">4</div>
+                        <div class="metric-label">Lines of Code</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value" id="nestingDepth">2</div>
+                        <div class="metric-label">Max Nesting Depth</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value" id="recursionDetected">Yes</div>
+                        <div class="metric-label">Recursion Detected</div>
+                    </div>
+                </div>
+
+                <div class="visualization-section">
+                    <div class="viz-tabs">
+                        <button class="viz-tab active" onclick="showVisualization('cfg')">Control Flow Graph</button>
+                        <button class="viz-tab" onclick="showVisualization('complexity')">Complexity Radar</button>
+                        <button class="viz-tab" onclick="showVisualization('trend')">Complexity Trend</button>
+                        <button class="viz-tab" onclick="showVisualization('comparison')">Metric Comparison</button>
+                        <button class="viz-tab" onclick="showVisualization('heatmap')">Complexity Heatmap</button>
+                    </div>
+
+                    <div class="viz-content">
+                        <div id="cfgViz" class="viz-panel">
+                            <h3>Control Flow Graph</h3>
+                            <div class="cfg-container" id="cfgContainer">
+                                <!-- CFG will be generated here -->
+                            </div>
+                        </div>
+
+                        <div id="complexityViz" class="viz-panel" style="display:none;">
+                            <h3>Complexity Radar Chart</h3>
+                            <div class="chart-container">
+                                <canvas id="complexityChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div id="trendViz" class="viz-panel" style="display:none;">
+                            <h3>Complexity Trend Analysis</h3>
+                            <div class="graph-controls">
+                                <button class="control-btn active" onclick="updateTrendChart('cumulative')">Cumulative</button>
+                                <button class="control-btn" onclick="updateTrendChart('line')">Line by Line</button>
+                                <button class="control-btn" onclick="updateTrendChart('function')">Function Level</button>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="trendChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div id="comparisonViz" class="viz-panel" style="display:none;">
+                            <h3>Metrics Comparison Chart</h3>
+                            <div class="graph-controls">
+                                <button class="control-btn active" onclick="updateComparisonChart('bar')">Bar Chart</button>
+                                <button class="control-btn" onclick="updateComparisonChart('doughnut')">Doughnut</button>
+                                <button class="control-btn" onclick="updateComparisonChart('polarArea')">Polar Area</button>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="comparisonChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div id="heatmapViz" class="viz-panel" style="display:none;">
+                            <h3>Code Complexity Heatmap</h3>
+                            <p>Visual representation of code complexity across different sections</p>
+                            <div class="complexity-heatmap" id="heatmapGrid"></div>
+                            <div style="text-align: center; margin-top: 15px;">
+                                <span style="color: #2ecc71;">● Low (1-2)</span>
+                                <span style="color: #f39c12; margin-left: 15px;">● Medium (3-4)</span>
+                                <span style="color: #e74c3c; margin-left: 15px;">● High (5-7)</span>
+                                <span style="color: #8e44ad; margin-left: 15px;">● Very High (8+)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="suggestions-section">
+                    <div class="suggestions-title">💡 Optimization Suggestions</div>
+                    <div id="suggestionsContainer">
+                        <!-- Suggestions will be generated here -->
+                    </div>
+                </div>
+
+                <div class="export-section">
+                    <button class="export-btn" onclick="exportReport('html')">📄 Export HTML</button>
+                    <button class="export-btn" onclick="exportReport('pdf')">📑 Generate PDF</button>
+                    <button class="export-btn" onclick="exportReport('json')">📊 Export Data</button>
+                    <button class="export-btn" onclick="printReport()">🖨️ Print Report</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script>
+        let currentLanguage = 'c';
+        let analysisResults = {};
+        let charts = {};
+
+        // Language selection
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentLanguage = btn.dataset.lang;
+                updateCodeTemplate();
+            });
+        });
+
+        function updateCodeTemplate() {
+            const codeInput = document.querySelector('.code-input');
+            const templates = {
+                c: `int fact(int n) {
+    if(n==0) return 1;
+    return n*fact(n-1);
+}`,
+                cpp: `#include <iostream>
+using namespace std;
+
+int factorial(int n) {
+    if (n == 0) return 1;
+    return n * factorial(n - 1);
+}
+
+int main() {
+    int num = 5;
+    cout << factorial(num);
+    return 0;
+}`,
+                java: `public class Factorial {
+    public static int fact(int n) {
+        if (n == 0) return 1;
+        return n * fact(n - 1);
+    }
+    
+    public static void main(String[] args) {
+        System.out.println(fact(5));
+    }
+}`,
+                python: `def factorial(n):
+    if n == 0:
+        return 1
+    return n * factorial(n - 1)
+
+def iterative_factorial(n):
+    result = 1
+    for i in range(1, n + 1):
+        result *= i
+    return result`
+            };
+            codeInput.value = templates[currentLanguage];
+        }
+
+        function analyzeCode() {
+            const code = document.querySelector('.code-input').value;
+            if (!code.trim()) {
+                alert('Please enter some code to analyze!');
+                return;
+            }
+
+            performAnalysis(code);
+            document.getElementById('resultsSection').style.display = 'block';
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function performAnalysis(code) {
+            const lines = code.split('\n').filter(line => line.trim().length > 0);
+            const linesOfCode = lines.length;
+            
+            const hasRecursion = detectRecursion(code);
+            const cyclomaticComplexity = calculateCyclomaticComplexity(code);
+            const nestingDepth = calculateNestingDepth(code);
+            const { timeComplexity, spaceComplexity } = estimateComplexity(code, hasRecursion);
+            const loopAnalysis = detectLoops(code);
+            const conditionalsCount = countConditionals(code);
+            const functionCalls = countFunctionCalls(code);
+
+            analysisResults = {
+                timeComplexity,
+                spaceComplexity,
+                cyclomaticComplexity,
+                linesOfCode,
+                nestingDepth,
+                hasRecursion,
+                loopAnalysis,
+                conditionalsCount,
+                functionCalls,
+                language: currentLanguage,
+                codeLines: lines,
+                complexityDistribution: calculateComplexityDistribution(code)
+            };
+
+            updateMetricsDisplay();
+            generateAllVisualizations();
+            generateSuggestions();
+        }
+
+        function detectRecursion(code) {
+            const functionNames = [];
+            const lines = code.split('\n');
+            
+            lines.forEach(line => {
+                const match = line.match(/(?:int|void|double|float|string|public\s+static\s+\w+|\w+)\s+(\w+)\s*\(/);
+                if (match && !['if', 'while', 'for', 'switch', 'printf', 'cout', 'System'].includes(match[1])) {
+                    functionNames.push(match[1]);
+                }
+                
+                const pythonMatch = line.match(/def\s+(\w+)\s*\(/);
+                if (pythonMatch) {
+                    functionNames.push(pythonMatch[1]);
+                }
+            });
+            
+            return functionNames.some(funcName => 
+                lines.some(line => 
+                    line.includes(funcName + '(') && 
+                    !line.trim().startsWith('//') && 
+                    !line.includes('def ' + funcName) &&
+                    !line.includes('int ' + funcName) &&
+                    !line.includes('void ' + funcName) &&
+                    !line.includes('public static')
+                )
+            );
+        }
+
+        function calculateCyclomaticComplexity(code) {
+            const decisionKeywords = ['if', 'while', 'for', 'case', 'catch', 'elif', 'else if', '&&', '||', '?'];
+            let complexity = 1;
+            
+            const lines = code.toLowerCase().split('\n');
+            lines.forEach(line => {
+                decisionKeywords.forEach(keyword => {
+                    const matches = (line.match(new RegExp(keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length;
+                    complexity += matches;
+                });
+            });
+            
+            return complexity;
+        }
+
+        function calculateNestingDepth(code) {
+            let maxDepth = 0;
+            let currentDepth = 0;
+            
+            for (let char of code) {
+                if (char === '{') {
+                    currentDepth++;
+                    maxDepth = Math.max(maxDepth, currentDepth);
+                } else if (char === '}') {
+                    currentDepth--;
+                }
+            }
+            
+            if (currentLanguage === 'python') {
+                const lines = code.split('\n');
+                lines.forEach(line => {
+                    const indentLevel = Math.floor((line.match(/^\\s*/)[0].length) / 4);
+                    maxDepth = Math.max(maxDepth, indentLevel);
+                });
+            }
+            
+            return Math.max(maxDepth, 1);
+        }
+
+        function estimateComplexity(code, hasRecursion) {
+            let timeComplexity = 'O(1)';
+            let spaceComplexity = 'O(1)';
+            
+            if (hasRecursion) {
+                if (code.includes('n-1') || code.includes('n--') || code.includes('--n')) {
+                    timeComplexity = 'O(n)';
+                    spaceComplexity = 'O(n)';
+                } else if (code.includes('n/2') || code.includes('/2')) {
+                    timeComplexity = 'O(log n)';
+                    spaceComplexity = 'O(log n)';
+                } else if (code.includes('*2') || code.includes('2*')) {
+                    timeComplexity = 'O(2^n)';
+                    spaceComplexity = 'O(2^n)';
+                }
+            }
+            
+            const nestedLoops = (code.match(/for|while/g) || []).length;
+            const lines = code.split('\n');
+            let loopNesting = 0;
+            let currentNesting = 0;
+            
+            lines.forEach(line => {
+                if (line.includes('for') || line.includes('while')) {
+                    currentNesting++;
+                    loopNesting = Math.max(loopNesting, currentNesting);
+                }
+                if (line.includes('}')) {
+                    currentNesting = Math.max(0, currentNesting - 1);
+                }
+            });
+            
+            if (loopNesting >= 3) {
+                timeComplexity = 'O(n³)';
+            } else if (loopNesting >= 2) {
+                timeComplexity = 'O(n²)';
+            } else if (nestedLoops >= 1 && !hasRecursion) {
+                timeComplexity = 'O(n)';
+            }
+            
+            return { timeComplexity, spaceComplexity };
+        }
+
+        function detectLoops(code) {
+            const loopPatterns = [
+                { pattern: /for\s*\(/g, type: 'for' },
+                { pattern: /while\s*\(/g, type: 'while' },
+                { pattern: /do\s*\{/g, type: 'do-while' },
+                { pattern: /for\s+\w+\s+in\s+/g, type: 'for-in' }
+            ];
+            
+            let totalLoops = 0;
+            const loopTypes = {};
+            
+            loopPatterns.forEach(({ pattern, type }) => {
+                const matches = code.match(pattern) || [];
+                loopTypes[type] = matches.length;
+                totalLoops += matches.length;
+            });
+            
+            return { total: totalLoops, types: loopTypes };
+        }
+
+        function countConditionals(code) {
+            const patterns = [/if\s*\(/g, /else\s+if\s*\(/g, /elif\s+/g, /switch\s*\(/g, /case\s+/g, /\?\s*.*\s*:/g];
+            return patterns.reduce((total, pattern) => total + (code.match(pattern) || []).length, 0);
+        }
+
+        function countFunctionCalls(code) {
+            const matches = code.match(/\b\w+\s*\(/g) || [];
+            const keywords = ['if', 'while', 'for', 'switch', 'catch', 'sizeof', 'int', 'void', 'double', 'float', 'string', 'def'];
+            return matches.filter(match => {
+                const funcName = match.replace(/\s*\(.*/, '').trim();
+                return !keywords.includes(funcName);
+            }).length;
+        }
+
+        function calculateComplexityDistribution(code) {
+            const lines = code.split('\n');
+            return lines.map((line, index) => {
+                let complexity = 1;
+                
+                if (line.match(/if|while|for|switch/)) complexity += 2;
+                if (line.match(/else|elif|case/)) complexity += 1;
+                if (line.includes('&&') || line.includes('||')) complexity += 1;
+                if (line.match(/\w+\s*\(/)) complexity += 0.5;
+                if (line.includes('return')) complexity += 0.5;
+                
+                return {
+                    line: index + 1,
+                    content: line.trim(),
+                    complexity: Math.round(complexity * 10) / 10
+                };
+            });
+        }
+
+        function updateMetricsDisplay() {
+            document.getElementById('timeComplexity').textContent = analysisResults.timeComplexity;
+            document.getElementById('spaceComplexity').textContent = analysisResults.spaceComplexity;
+            document.getElementById('cyclomaticComplexity').textContent = analysisResults.cyclomaticComplexity;
+            document.getElementById('linesOfCode').textContent = analysisResults.linesOfCode;
+            document.getElementById('nestingDepth').textContent = analysisResults.nestingDepth;
+            document.getElementById('recursionDetected').textContent = analysisResults.hasRecursion ? 'Yes' : 'No';
+        }
+
+        function generateAllVisualizations() {
+            generateCFG();
+            generateComplexityRadar();
+            generateTrendChart();
+            generateComparisonChart();
+            generateHeatmap();
+        }
+
+        function generateCFG() {
+            const container = document.getElementById('cfgContainer');
+            const lines = analysisResults.codeLines;
+            let flowHTML = '<div class="cfg-node">Start</div>';
+            
+            lines.forEach((line, index) => {
+                const trimmedLine = line.trim();
+                if (trimmedLine.length === 0) return;
+                
+                let nodeClass = 'cfg-node';
+                let nodeContent = trimmedLine.length > 30 ? trimmedLine.substring(0, 30) + '...' : trimmedLine;
+                
+                if (trimmedLine.includes('if')) {
+                    nodeClass += ' cfg-decision';
+                } else if (trimmedLine.includes('for') || trimmedLine.includes('while')) {
+                    nodeClass += ' cfg-loop';
+                } else if (trimmedLine.includes('return')) {
+                    nodeClass += ' cfg-terminal';
+                }
+                
+                flowHTML += `<div class="cfg-edge">↓</div><div class="${nodeClass}">${nodeContent}</div>`;
+            });
+            
+            flowHTML += '<div class="cfg-edge">↓</div><div class="cfg-node cfg-terminal">End</div>';
+            container.innerHTML = flowHTML;
+        }
+
+        function generateComplexityRadar() {
+            const ctx = document.getElementById('complexityChart');
+            if (!ctx) return;
+            
+            if (charts.radar) charts.radar.destroy();
+            
+            charts.radar = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Time Complexity', 'Space Complexity', 'Cyclomatic Complexity', 'Code Length', 'Nesting Depth', 'Function Calls'],
+                    datasets: [{
+                        label: 'Current Code',
+                        data: [
+                            getComplexityScore(analysisResults.timeComplexity),
+                            getComplexityScore(analysisResults.spaceComplexity),
+                            Math.min(analysisResults.cyclomaticComplexity, 10),
+                            Math.min(analysisResults.linesOfCode / 2, 10),
+                            Math.min(analysisResults.nestingDepth * 2, 10),
+                            Math.min(analysisResults.functionCalls, 10)
+                        ],
+                        backgroundColor: 'rgba(102, 126, 234, 0.2)',
+                        borderColor: 'rgba(102, 126, 234, 1)',
+                        pointBackgroundColor: 'rgba(102, 126, 234, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(102, 126, 234, 1)',
+                        pointRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 10,
+                            ticks: {
+                                stepSize: 2,
+                                color: '#666'
+                            },
+                            grid: {
+                                color: 'rgba(0,0,0,0.1)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const labels = ['Time Complexity', 'Space Complexity', 'Cyclomatic Complexity', 'Code Length', 'Nesting Depth', 'Function Calls'];
+                                    const values = [
+                                        analysisResults.timeComplexity,
+                                        analysisResults.spaceComplexity,
+                                        analysisResults.cyclomaticComplexity,
+                                        analysisResults.linesOfCode + ' lines',
+                                        analysisResults.nestingDepth + ' levels',
+                                        analysisResults.functionCalls + ' calls'
+                                    ];
+                                    return labels[context.dataIndex] + ': ' + values[context.dataIndex];
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function generateTrendChart(type = 'cumulative') {
+            const ctx = document.getElementById('trendChart');
+            if (!ctx) return;
+            
+            if (charts.trend) charts.trend.destroy();
+            
+            const distribution = analysisResults.complexityDistribution;
+            let data, labels;
+            
+            if (type === 'cumulative') {
+                let cumulative = 0;
+                data = distribution.map(item => {
+                    cumulative += item.complexity;
+                    return cumulative;
+                });
+                labels = distribution.map(item => `Line ${item.line}`);
+            } else if (type === 'line') {
+                data = distribution.map(item => item.complexity);
+                labels = distribution.map(item => `Line ${item.line}`);
+            } else { // function level
+                data = [analysisResults.cyclomaticComplexity, analysisResults.nestingDepth * 2, analysisResults.functionCalls];
+                labels = ['Cyclomatic', 'Nesting', 'Function Calls'];
+            }
+            
+            charts.trend = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: type === 'cumulative' ? 'Cumulative Complexity' : type === 'line' ? 'Line Complexity' : 'Function Metrics',
+                        data: data,
+                        borderColor: 'rgba(102, 126, 234, 1)',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        tension: 0.4,
+                        fill: true,
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0,0,0,0.1)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(0,0,0,0.1)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: true
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    }
+                }
+            });
+        }
+
+        function generateComparisonChart(type = 'bar') {
+            const ctx = document.getElementById('comparisonChart');
+            if (!ctx) return;
+            
+            if (charts.comparison) charts.comparison.destroy();
+            
+            const data = {
+                labels: ['Time Complexity', 'Space Complexity', 'Cyclomatic', 'Lines of Code', 'Nesting Depth', 'Loops', 'Conditionals'],
+                datasets: [{
+                    label: 'Complexity Metrics',
+                    data: [
+                        getComplexityScore(analysisResults.timeComplexity),
+                        getComplexityScore(analysisResults.spaceComplexity),
+                        analysisResults.cyclomaticComplexity,
+                        Math.min(analysisResults.linesOfCode, 20),
+                        analysisResults.nestingDepth * 2,
+                        analysisResults.loopAnalysis.total * 2,
+                        analysisResults.conditionalsCount
+                    ],
+                    backgroundColor: [
+                        'rgba(255, 99, 132, 0.8)',
+                        'rgba(54, 162, 235, 0.8)',
+                        'rgba(255, 205, 86, 0.8)',
+                        'rgba(75, 192, 192, 0.8)',
+                        'rgba(153, 102, 255, 0.8)',
+                        'rgba(255, 159, 64, 0.8)',
+                        'rgba(199, 199, 199, 0.8)'
+                    ],
+                    borderColor: [
+                        'rgba(255, 99, 132, 1)',
+                        'rgba(54, 162, 235, 1)',
+                        'rgba(255, 205, 86, 1)',
+                        'rgba(75, 192, 192, 1)',
+                        'rgba(153, 102, 255, 1)',
+                        'rgba(255, 159, 64, 1)',
+                        'rgba(199, 199, 199, 1)'
+                    ],
+                    borderWidth: 2
+                }]
+            };
+            
+            charts.comparison = new Chart(ctx, {
+                type: type,
+                data: data,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: type !== 'doughnut' && type !== 'polarArea' ? {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0,0,0,0.1)'
+                            }
+                        }
+                    } : {},
+                    plugins: {
+                        legend: {
+                            display: type === 'doughnut' || type === 'polarArea',
+                            position: 'right'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const realValues = [
+                                        analysisResults.timeComplexity,
+                                        analysisResults.spaceComplexity,
+                                        analysisResults.cyclomaticComplexity,
+                                        analysisResults.linesOfCode + ' lines',
+                                        analysisResults.nestingDepth + ' levels',
+                                        analysisResults.loopAnalysis.total + ' loops',
+                                        analysisResults.conditionalsCount + ' conditionals'
+                                    ];
+                                    return context.label + ': ' + realValues[context.dataIndex];
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function generateHeatmap() {
+            const heatmapGrid = document.getElementById('heatmapGrid');
+            heatmapGrid.innerHTML = '';
+            
+            const distribution = analysisResults.complexityDistribution;
+            const maxCells = 100;
+            
+            // Create cells based on actual line complexity
+            distribution.forEach((lineData, index) => {
+                if (index >= maxCells) return;
+                
+                const cell = document.createElement('div');
+                cell.className = 'heatmap-cell';
+                cell.title = `Line ${lineData.line}: ${lineData.content}\nComplexity: ${lineData.complexity}`;
+                
+                let complexityClass = 'complexity-low';
+                if (lineData.complexity >= 4) {
+                    complexityClass = 'complexity-very-high';
+                } else if (lineData.complexity >= 3) {
+                    complexityClass = 'complexity-high';
+                } else if (lineData.complexity >= 2) {
+                    complexityClass = 'complexity-medium';
+                }
+                
+                cell.classList.add(complexityClass);
+                heatmapGrid.appendChild(cell);
+            });
+            
+            // Fill remaining cells
+            const remainingCells = Math.max(0, maxCells - distribution.length);
+            for (let i = 0; i < remainingCells; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'heatmap-cell complexity-low';
+                cell.style.opacity = '0.3';
+                heatmapGrid.appendChild(cell);
+            }
+        }
+
+        function generateSuggestions() {
+            const container = document.getElementById('suggestionsContainer');
+            const suggestions = [];
+            
+            if (analysisResults.hasRecursion) {
+                suggestions.push({
+                    type: 'Recursion Optimization',
+                    priority: 'High',
+                    description: 'Consider implementing an iterative version to reduce space complexity and prevent stack overflow.',
+                    icon: '🔄'
+                });
+            }
+            
+            if (analysisResults.cyclomaticComplexity > 5) {
+                suggestions.push({
+                    type: 'Complexity Reduction',
+                    priority: 'Medium',
+                    description: 'Break down complex functions into smaller, focused functions to improve maintainability.',
+                    icon: '📊'
+                });
+            }
+            
+            if (analysisResults.nestingDepth > 3) {
+                suggestions.push({
+                    type: 'Nesting Reduction',
+                    priority: 'Medium',
+                    description: 'Use early returns and guard clauses to reduce nesting levels and improve readability.',
+                    icon: '🏗️'
+                });
+            }
+            
+            if (analysisResults.linesOfCode > 20) {
+                suggestions.push({
+                    type: 'Function Length',
+                    priority: 'Low',
+                    description: 'Consider splitting long functions into smaller, more manageable pieces.',
+                    icon: '✂️'
+                });
+            }
+            
+            if (analysisResults.loopAnalysis.total > 2) {
+                suggestions.push({
+                    type: 'Loop Optimization',
+                    priority: 'Medium',
+                    description: 'Review nested loops for potential optimization opportunities.',
+                    icon: '⚡'
+                });
+            }
+            
+            // Always include memoization suggestion for recursive functions
+            if (analysisResults.hasRecursion) {
+                suggestions.push({
+                    type: 'Memoization',
+                    priority: 'Medium',
+                    description: 'Implement caching to avoid redundant calculations in recursive functions.',
+                    icon: '💾'
+                });
+            }
+            
+            let suggestionsHTML = '';
+            suggestions.forEach(suggestion => {
+                const priorityColor = suggestion.priority === 'High' ? '#e74c3c' : 
+                                    suggestion.priority === 'Medium' ? '#f39c12' : '#27ae60';
+                
+                suggestionsHTML += `
+                    <div class="suggestion-item" style="border-left-color: ${priorityColor}">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <span style="font-size: 1.2em;">${suggestion.icon}</span>
+                            <div>
+                                <strong>${suggestion.type}</strong>
+                                <span style="background: ${priorityColor}; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8em; margin-left: 10px;">${suggestion.priority}</span>
+                                <p style="margin: 5px 0 0 0; color: #666;">${suggestion.description}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = suggestionsHTML;
+        }
+
+        function getComplexityScore(complexity) {
+            const scores = {
+                'O(1)': 2,
+                'O(log n)': 3,
+                'O(n)': 5,
+                'O(n log n)': 6,
+                'O(n²)': 8,
+                'O(n³)': 9,
+                'O(2^n)': 10
+            };
+            return scores[complexity] || 4;
+        }
+
+        function showVisualization(type) {
+            document.querySelectorAll('.viz-tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            document.querySelectorAll('.viz-panel').forEach(panel => panel.style.display = 'none');
+            document.getElementById(type + 'Viz').style.display = 'block';
+            
+            // Regenerate charts when switching tabs
+            setTimeout(() => {
+                if (type === 'complexity') generateComplexityRadar();
+                else if (type === 'trend') generateTrendChart();
+                else if (type === 'comparison') generateComparisonChart();
+            }, 100);
+        }
+
+        function updateTrendChart(type) {
+            document.querySelectorAll('#trendViz .control-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            generateTrendChart(type);
+        }
+
+        function updateComparisonChart(type) {
+            document.querySelectorAll('#comparisonViz .control-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            generateComparisonChart(type);
+        }
+
+        async function exportReport(format) {
+            const reportData = {
+                timestamp: new Date().toISOString(),
+                language: currentLanguage,
+                metrics: analysisResults,
+                code: document.querySelector('.code-input').value
+            };
+            
+            if (format === 'json') {
+                downloadJSON(reportData, 'complexity-analysis.json');
+            } else if (format === 'html') {
+                generateHTMLReport(reportData);
+            } else if (format === 'pdf') {
+                await generatePDFReport(reportData);
+            }
+        }
+
+        async function generatePDFReport(data) {
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF('p', 'mm', 'a4');
+            
+            // Set up the document
+            pdf.setFontSize(20);
+            pdf.setTextColor(102, 126, 234);
+            pdf.text('Code Complexity Analysis Report', 20, 30);
+            
+            pdf.setFontSize(12);
+            pdf.setTextColor(0, 0, 0);
+            pdf.text(`Generated: ${new Date(data.timestamp).toLocaleString()}`, 20, 45);
+            pdf.text(`Language: ${data.language.toUpperCase()}`, 20, 55);
+            
+            // Code section
+            pdf.setFontSize(14);
+            pdf.setTextColor(102, 126, 234);
+            pdf.text('Source Code:', 20, 75);
+            
+            pdf.setFontSize(10);
+            pdf.setTextColor(0, 0, 0);
+            const codeLines = data.code.split('\n');
+            let yPos = 85;
+            codeLines.forEach((line, index) => {
+                if (yPos > 250) {
+                    pdf.addPage();
+                    yPos = 20;
+                }
+                pdf.text(`${index + 1}: ${line}`, 20, yPos);
+                yPos += 5;
+            });
+            
+            // Metrics section
+            if (yPos > 200) {
+                pdf.addPage();
+                yPos = 20;
+            } else {
+                yPos += 15;
+            }
+            
+            pdf.setFontSize(14);
+            pdf.setTextColor(102, 126, 234);
+            pdf.text('Complexity Metrics:', 20, yPos);
+            yPos += 15;
+            
+            pdf.setFontSize(11);
+            pdf.setTextColor(0, 0, 0);
+            
+            const metrics = [
+                [`Time Complexity:`, data.metrics.timeComplexity],
+                [`Space Complexity:`, data.metrics.spaceComplexity],
+                [`Cyclomatic Complexity:`, data.metrics.cyclomaticComplexity],
+                [`Lines of Code:`, data.metrics.linesOfCode],
+                [`Nesting Depth:`, data.metrics.nestingDepth],
+                [`Recursion Detected:`, data.metrics.hasRecursion ? 'Yes' : 'No'],
+                [`Total Loops:`, data.metrics.loopAnalysis?.total || 0],
+                [`Conditionals:`, data.metrics.conditionalsCount || 0]
+            ];
+            
+            metrics.forEach(([label, value]) => {
+                pdf.text(label, 20, yPos);
+                pdf.text(String(value), 80, yPos);
+                yPos += 8;
+            });
+            
+            // Capture and add charts
+            try {
+                if (charts.radar?.canvas) {
+                    const radarCanvas = charts.radar.canvas;
+                    const radarImage = radarCanvas.toDataURL('image/png');
+                    
+                    pdf.addPage();
+                    pdf.setFontSize(14);
+                    pdf.setTextColor(102, 126, 234);
+                    pdf.text('Complexity Radar Chart:', 20, 30);
+                    pdf.addImage(radarImage, 'PNG', 20, 40, 150, 100);
+                }
+                
+                if (charts.comparison?.canvas) {
+                    const comparisonCanvas = charts.comparison.canvas;
+                    const comparisonImage = comparisonCanvas.toDataURL('image/png');
+                    
+                    pdf.setFontSize(14);
+                    pdf.setTextColor(102, 126, 234);
+                    pdf.text('Metrics Comparison:', 20, 160);
+                    pdf.addImage(comparisonImage, 'PNG', 20, 170, 150, 100);
+                }
+            } catch (error) {
+                console.warn('Could not add charts to PDF:', error);
+            }
+            
+            // Recommendations
+            pdf.addPage();
+            pdf.setFontSize(14);
+            pdf.setTextColor(102, 126, 234);
+            pdf.text('Optimization Recommendations:', 20, 30);
+            
+            yPos = 45;
+            pdf.setFontSize(11);
+            pdf.setTextColor(0, 0, 0);
+            
+            const recommendations = [
+                'Consider iterative implementation for recursive functions',
+                'Break down complex functions into smaller components',
+                'Reduce nesting depth using early returns',
+                'Implement memoization for repeated calculations',
+                'Add input validation for edge cases',
+                'Consider algorithmic optimizations for better performance'
+            ];
+            
+            recommendations.forEach((rec, index) => {
+                pdf.text(`${index + 1}. ${rec}`, 20, yPos);
+                yPos += 8;
+            });
+            
+            // Save the PDF
+            pdf.save('complexity-analysis-report.pdf');
+        }
+
+        function downloadJSON(data, filename) {
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function generateHTMLReport(data) {
+            const reportHTML = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Code Complexity Analysis Report</title>
+                    <style>
+                        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 40px; line-height: 1.6; }
+                        .header { text-align: center; color: #333; margin-bottom: 40px; padding-bottom: 20px; border-bottom: 2px solid #667eea; }
+                        .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin: 30px 0; }
+                        .metric { background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); padding: 20px; border-radius: 10px; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+                        .metric-value { font-size: 2rem; font-weight: bold; color: #667eea; margin-bottom: 5px; }
+                        .metric-label { font-size: 0.9rem; color: #666; text-transform: uppercase; letter-spacing: 1px; }
+                        .code-block { background: #f8f9fa; padding: 25px; border-radius: 10px; font-family: 'Courier New', monospace; border-left: 4px solid #667eea; margin: 20px 0; overflow-x: auto; }
+                        .suggestions { background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); padding: 25px; border-radius: 10px; margin: 30px 0; }
+                        .suggestion { background: rgba(255,255,255,0.9); padding: 15px; border-radius: 8px; margin: 10px 0; border-left: 4px solid #d35400; }
+                        .charts-section { margin: 40px 0; text-align: center; }
+                        h1 { color: #667eea; margin-bottom: 10px; }
+                        h2 { color: #333; border-bottom: 2px solid #eee; padding-bottom: 10px; margin-top: 40px; }
+                        h3 { color: #667eea; margin-top: 30px; }
+                        .complexity-summary { background: #e8f4f8; padding: 20px; border-radius: 10px; margin: 20px 0; }
+                        .footer { text-align: center; margin-top: 50px; padding-top: 20px; border-top: 1px solid #ddd; color: #666; }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>📊 Code Complexity Analysis Report</h1>
+                        <p><strong>Generated:</strong> ${new Date(data.timestamp).toLocaleString()}</p>
+                        <p><strong>Language:</strong> ${data.language.toUpperCase()}</p>
+                    </div>
+                    
+                    <h2>📝 Source Code Analysis</h2>
+                    <div class="code-block">
+                        <pre>${data.code}</pre>
+                    </div>
+                    
+                    <div class="complexity-summary">
+                        <h3>🎯 Complexity Summary</h3>
+                        <p><strong>Overall Assessment:</strong> ${getOverallAssessment(data.metrics)}</p>
+                        <p><strong>Primary Concerns:</strong> ${getPrimaryConcerns(data.metrics)}</p>
+                        <p><strong>Optimization Priority:</strong> ${getOptimizationPriority(data.metrics)}</p>
+                    </div>
+                    
+                    <h2>📈 Complexity Metrics</h2>
+                    <div class="metrics">
+                        <div class="metric">
+                            <div class="metric-value">${data.metrics.timeComplexity}</div>
+                            <div class="metric-label">Time Complexity</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">${data.metrics.spaceComplexity}</div>
+                            <div class="metric-label">Space Complexity</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">${data.metrics.cyclomaticComplexity}</div>
+                            <div class="metric-label">Cyclomatic Complexity</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">${data.metrics.linesOfCode}</div>
+                            <div class="metric-label">Lines of Code</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">${data.metrics.nestingDepth}</div>
+                            <div class="metric-label">Max Nesting Depth</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">${data.metrics.hasRecursion ? 'Yes' : 'No'}</div>
+                            <div class="metric-label">Recursion Detected</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">${data.metrics.loopAnalysis?.total || 0}</div>
+                            <div class="metric-label">Total Loops</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">${data.metrics.conditionalsCount || 0}</div>
+                            <div class="metric-label">Conditionals</div>
+                        </div>
+                    </div>
+                    
+                    <h2>💡 Optimization Recommendations</h2>
+                    <div class="suggestions">
+                        ${generateHTMLSuggestions(data.metrics)}
+                    </div>
+                    
+                    <h2>📊 Detailed Analysis</h2>
+                    <div class="complexity-summary">
+                        <h3>Algorithm Efficiency</h3>
+                        <p><strong>Time Complexity (${data.metrics.timeComplexity}):</strong> ${getComplexityDescription(data.metrics.timeComplexity, 'time')}</p>
+                        <p><strong>Space Complexity (${data.metrics.spaceComplexity}):</strong> ${getComplexityDescription(data.metrics.spaceComplexity, 'space')}</p>
+                        
+                        <h3>Code Structure</h3>
+                        <p><strong>Maintainability Score:</strong> ${calculateMaintainabilityScore(data.metrics)}/10</p>
+                        <p><strong>Readability Assessment:</strong> ${getReadabilityAssessment(data.metrics)}</p>
+                        <p><strong>Testing Complexity:</strong> ${getTestingComplexity(data.metrics)}</p>
+                    </div>
+                    
+                    <div class="footer">
+                        <p>Generated by Advanced Code Complexity Analyzer</p>
+                        <p>This report provides algorithmic insights to improve code efficiency and maintainability</p>
+                    </div>
+                </body>
+                </html>
+            `;
+            
+            const blob = new Blob([reportHTML], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'detailed-complexity-report.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function printReport() {
+            window.print();
+        }
+
+        // Helper functions for HTML report
+        function getOverallAssessment(metrics) {
+            const score = calculateMaintainabilityScore(metrics);
+            if (score >= 8) return 'Excellent - Well-structured, efficient code';
+            if (score >= 6) return 'Good - Minor optimization opportunities';
+            if (score >= 4) return 'Fair - Several areas for improvement';
+            return 'Needs Improvement - Significant optimization required';
+        }
+
+        function getPrimaryConcerns(metrics) {
+            const concerns = [];
+            if (metrics.cyclomaticComplexity > 5) concerns.push('High cyclomatic complexity');
+            if (metrics.nestingDepth > 3) concerns.push('Deep nesting');
+            if (metrics.hasRecursion) concerns.push('Recursive implementation');
+            if (getComplexityScore(metrics.timeComplexity) > 6) concerns.push('Poor time complexity');
+            return concerns.length > 0 ? concerns.join(', ') : 'No major concerns identified';
+        }
+
+        function getOptimizationPriority(metrics) {
+            const score = calculateMaintainabilityScore(metrics);
+            if (score < 4) return 'High Priority';
+            if (score < 6) return 'Medium Priority';
+            return 'Low Priority';
+        }
+
+        function calculateMaintainabilityScore(metrics) {
+            let score = 10;
+            
+            // Deduct for complexity issues
+            if (metrics.cyclomaticComplexity > 10) score -= 3;
+            else if (metrics.cyclomaticComplexity > 5) score -= 2;
+            else if (metrics.cyclomaticComplexity > 2) score -= 1;
+            
+            if (metrics.nestingDepth > 4) score -= 2;
+            else if (metrics.nestingDepth > 2) score -= 1;
+            
+            if (getComplexityScore(metrics.timeComplexity) > 7) score -= 2;
+            else if (getComplexityScore(metrics.timeComplexity) > 5) score -= 1;
+            
+            if (metrics.linesOfCode > 50) score -= 2;
+            else if (metrics.linesOfCode > 25) score -= 1;
+            
+            return Math.max(0, Math.min(10, score));
+        }
+
+        function getReadabilityAssessment(metrics) {
+            if (metrics.nestingDepth <= 2 && metrics.cyclomaticComplexity <= 3) return 'Excellent';
+            if (metrics.nestingDepth <= 3 && metrics.cyclomaticComplexity <= 5) return 'Good';
+            if (metrics.nestingDepth <= 4 && metrics.cyclomaticComplexity <= 8) return 'Fair';
+            return 'Poor';
+        }
+
+        function getTestingComplexity(metrics) {
+            const paths = Math.pow(2, metrics.cyclomaticComplexity - 1);
+            if (paths <= 4) return 'Simple - Easy to test all paths';
+            if (paths <= 16) return 'Moderate - Manageable test cases';
+            if (paths <= 64) return 'Complex - Many test scenarios required';
+            return 'Very Complex - Difficult to achieve full coverage';
+        }
+
+        function getComplexityDescription(complexity, type) {
+            const descriptions = {
+                time: {
+                    'O(1)': 'Excellent constant-time performance. Operations execute in the same time regardless of input size.',
+                    'O(log n)': 'Very good logarithmic performance. Efficient for large datasets with divide-and-conquer approach.',
+                    'O(n)': 'Good linear performance. Time grows proportionally with input size.',
+                    'O(n log n)': 'Acceptable linearithmic performance. Common in efficient sorting algorithms.',
+                    'O(n²)': 'Poor quadratic performance. May be slow for large inputs - consider optimization.',
+                    'O(n³)': 'Very poor cubic performance. Significant optimization needed for practical use.',
+                    'O(2^n)': 'Extremely poor exponential performance. Algorithm redesign strongly recommended.'
+                },
+                space: {
+                    'O(1)': 'Excellent constant space usage. Memory usage remains fixed regardless of input size.',
+                    'O(log n)': 'Very good logarithmic space usage. Efficient memory utilization.',
+                    'O(n)': 'Acceptable linear space usage. Memory grows with input size.',
+                    'O(n²)': 'Poor quadratic space usage. Consider memory optimization techniques.',
+                    'O(2^n)': 'Very poor exponential space usage. May cause memory issues with large inputs.'
+                }
+            };
+            
+            return descriptions[type][complexity] || 'Space complexity requires evaluation based on specific implementation.';
+        }
+
+        function generateHTMLSuggestions(metrics) {
+            let suggestions = '';
+            
+            if (metrics.hasRecursion) {
+                suggestions += `
+                    <div class="suggestion">
+                        <strong>🔄 Recursion Optimization:</strong> Consider implementing an iterative version to reduce space complexity from ${metrics.spaceComplexity} to O(1) and prevent stack overflow for large inputs.
+                    </div>`;
+            }
+            
+            if (metrics.cyclomaticComplexity > 5) {
+                suggestions += `
+                    <div class="suggestion">
+                        <strong>📊 Complexity Reduction:</strong> Break down this function (complexity: ${metrics.cyclomaticComplexity}) into smaller, focused functions following the Single Responsibility Principle.
+                    </div>`;
+            }
+            
+            if (metrics.nestingDepth > 3) {
+                suggestions += `
+                    <div class="suggestion">
+                        <strong>🏗️ Nesting Reduction:</strong> Reduce nesting depth from ${metrics.nestingDepth} levels using early returns, guard clauses, or extracting nested logic into helper functions.
+                    </div>`;
+            }
+            
+            if (getComplexityScore(metrics.timeComplexity) > 6) {
+                suggestions += `
+                    <div class="suggestion">
+                        <strong>⚡ Algorithm Optimization:</strong> Current ${metrics.timeComplexity} time complexity may be improvable. Consider alternative algorithms or data structures for better performance.
+                    </div>`;
+            }
+            
+            if (metrics.loopAnalysis?.total > 2) {
+                suggestions += `
+                    <div class="suggestion">
+                        <strong>🔄 Loop Optimization:</strong> Review ${metrics.loopAnalysis.total} loops for potential optimizations like loop fusion, reducing nested iterations, or using more efficient data access patterns.
+                    </div>`;
+            }
+            
+            suggestions += `
+                <div class="suggestion">
+                    <strong>🧪 Testing Strategy:</strong> Implement unit tests covering edge cases, especially for ${metrics.conditionalsCount} conditional branches and boundary conditions.
+                </div>`;
+            
+            suggestions += `
+                <div class="suggestion">
+                    <strong>📚 Documentation:</strong> Add comprehensive comments explaining algorithm logic, especially for complex sections with high cyclomatic complexity.
+                </div>`;
+                
+            return suggestions;
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Auto-analyze the sample code on load
+            setTimeout(() => {
+                analyzeCode();
+            }, 500);
+            
+            // Add keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                if (e.ctrlKey && e.key === 'Enter') {
+                    analyzeCode();
+                }
+                if (e.ctrlKey && e.key === 's') {
+                    e.preventDefault();
+                    exportReport('html');
+                }
+                if (e.ctrlKey && e.key === 'p') {
+                    e.preventDefault();
+                    printReport();
+                }
+            });
+        });
+
+        // Real-time analysis (optional)
+        let analysisTimeout;
+        document.querySelector('.code-input').addEventListener('input', function() {
+            clearTimeout(analysisTimeout);
+            analysisTimeout = setTimeout(() => {
+                if (document.querySelector('.code-input').value.trim()) {
+                    analyzeCode();
+                }
+            }, 2000); // Analyze after 2 seconds of inactivity
+        });
+
+        // Enhanced error handling
+        window.addEventListener('error', function(e) {
+            console.error('Application error:', e.error);
+            // Could show user-friendly error message here
+        });
+
+        // Performance monitoring
+        function logPerformance(operation, startTime) {
+            const duration = performance.now() - startTime;
+            console.log(`${operation} completed in ${duration.toFixed(2)}ms`);
+        }
+
+        // Enhanced analytics
+        function trackAnalysis() {
+            const analysisData = {
+                language: currentLanguage,
+                complexity: analysisResults.cyclomaticComplexity,
+                timestamp: Date.now()
+            };
+            // Could send to analytics service
+            console.log('Analysis tracked:', analysisData);
+        }
+
+        // Export enhanced analysis data
+        function exportEnhancedData() {
+            const enhancedData = {
+                ...analysisResults,
+                performanceMetrics: {
+                    maintainabilityScore: calculateMaintainabilityScore(analysisResults),
+                    readabilityScore: getReadabilityAssessment(analysisResults),
+                    testingComplexity: getTestingComplexity(analysisResults)
+                },
+                recommendations: generateDetailedRecommendations(),
+                chartData: {
+                    radar: charts.radar?.data,
+                    trend: charts.trend?.data,
+                    comparison: charts.comparison?.data
+                }
+            };
+            
+            downloadJSON(enhancedData, 'enhanced-complexity-analysis.json');
+        }
+
+        function generateDetailedRecommendations() {
+            const recommendations = [];
+            
+            // Algorithm-specific recommendations
+            if (analysisResults.hasRecursion) {
+                recommendations.push({
+                    category: 'Algorithm',
+                    priority: 'High',
+                    title: 'Convert to Iterative Implementation',
+                    description: 'Replace recursion with iteration to reduce space complexity and prevent stack overflow.',
+                    codeExample: getIterativeExample(),
+                    estimatedImpact: 'Space complexity: O(n) → O(1)'
+                });
+            }
+            
+            // Structure recommendations
+            if (analysisResults.cyclomaticComplexity > 5) {
+                recommendations.push({
+                    category: 'Structure',
+                    priority: 'Medium',
+                    title: 'Extract Functions',
+                    description: 'Break complex function into smaller, focused functions.',
+                    estimatedImpact: `Complexity reduction: ${analysisResults.cyclomaticComplexity} → ${Math.max(2, Math.ceil(analysisResults.cyclomaticComplexity / 2))}`
+                });
+            }
+            
+            return recommendations;
+        }
+
+        function getIterativeExample() {
+            if (currentLanguage === 'c') {
+                return `int fact_iterative(int n) {
+    int result = 1;
+    for(int i = 1; i <= n; i++) {
+        result *= i;
+    }
+    return result;
+}`;
+            } else if (currentLanguage === 'python') {
+                return `def factorial_iterative(n):
+    result = 1
+    for i in range(1, n + 1):
+        result *= i
+    return result`;
+            }
+            return 'Use iterative approach with loop instead of recursion';
+        }
+
+        // Add export button for enhanced data
+        function addEnhancedExportButton() {
+            const exportSection = document.querySelector('.export-section');
+            const enhancedBtn = document.createElement('button');
+            enhancedBtn.className = 'export-btn';
+            enhancedBtn.innerHTML = '🔬 Enhanced Analysis';
+            enhancedBtn.onclick = exportEnhancedData;
+            enhancedBtn.style.background = 'linear-gradient(45deg, #9b59b6, #8e44ad)';
+            exportSection.appendChild(enhancedBtn);
+        }
+
+        // Initialize enhanced features
+        setTimeout(() => {
+            addEnhancedExportButton();
+        }, 1000);
+    </script>
+</body>
+</html>
